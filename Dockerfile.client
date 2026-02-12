@@ -1,0 +1,36 @@
+# 使用官方Golang镜像作为构建环境
+FROM golang:1.22.2-alpine AS client-builder
+
+
+# 设置工作目录
+WORKDIR /app
+
+ENV GOPROXY=https://goproxy.cn,direct
+
+# 复制go模块文件
+COPY go.mod go.sum ./
+
+# 下载依赖
+RUN go mod download
+
+# 复制源代码
+COPY . .
+
+# 构建客户端应用
+RUN CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -o client ./client/client.go
+
+# 最终镜像
+FROM alpine:latest AS client
+
+WORKDIR /root/
+
+# 从构建阶段复制二进制文件
+COPY --from=client-builder /app/client .
+
+# 确保二进制文件有执行权限
+RUN chmod +x ./client
+# 创建日志目录
+RUN mkdir -p ./logs
+
+# 运行客户端
+CMD ["./client"]

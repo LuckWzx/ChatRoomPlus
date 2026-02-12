@@ -1,0 +1,82 @@
+# version: '3.8'
+
+services:
+  # 数据库服务（如果需要）
+  #   mysql:
+  #     image: mysql:8.0
+  #     container_name: chatroom-mysql
+  #     environment:
+  #       MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+  #       MYSQL_DATABASE: ${DB_NAME}
+  #       MYSQL_USER: ${DB_USER}
+  #       MYSQL_PASSWORD: ${DB_PASSWORD}
+  #     ports:
+  #       - "3306:3306"
+  #     volumes:
+  #       - mysql_data:/var/lib/mysql
+  #     logging:
+  #       driver: "json-file"
+  #       options:
+  #         max-size: "10m"  # 单个日志文件最大10MB
+  #         max-file: "3"    # 保留3个日志文件
+  #     restart: unless-stopped
+
+  # 聊天室服务端
+  server:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: server #新加一个target标签
+    container_name: chatroom-server
+    ports:
+      - "8888:8888"
+    # depends_on:
+    #   - mysql
+    environment:
+      - DB_HOST=mysql8.0
+      - DB_PORT=3306
+      - DB_USER=${DB_USER}
+      - DB_PASSWORD=${DB_PASSWORD}
+      - DB_NAME=${DB_NAME}
+    networks:
+      - chatroom-net
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"  # 单个日志文件最大10MB
+        max-file: "5"    # 保留5个日志文件
+    restart: unless-stopped
+
+  # 聊天室客户端（示例，实际使用时可能需要交互式运行）
+  client:
+    build:
+      context: .
+      dockerfile: Dockerfile.client
+      target: client  #新加一个targer标签
+    container_name: chatroom-client
+    depends_on:
+      - server
+    environment:
+      - SERVER_HOST=server
+      - SERVER_PORT=8888
+    stdin_open: true
+    tty: true
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"   # 单个日志文件最大5MB
+        max-file: "2"    # 保留2个日志文件
+    # 注意：客户端通常需要交互式运行，所以这主要用于测试目的
+
+networks:
+  chatroom-net:
+    external: true
+
+# 告诉所有容器，你已经建立一个网络了，不用在创建网络了
+# networks:
+#   default:
+#     external:
+#       name: chatroom-net
+
+# volumes:
+#   mysql_data:

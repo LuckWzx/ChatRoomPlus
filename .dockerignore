@@ -1,0 +1,43 @@
+# ===== Git 相关 =====
+.git
+.gitignore
+
+# ===== Go 构建产物 =====
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+
+# ===== Go 工具缓存 =====
+bin/
+pkg/
+
+# ===== 编辑器 / IDE =====
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# ===== 日志文件 =====
+logs/
+*.log
+
+# ===== 操作系统杂项 =====
+.DS_Store
+Thumbs.db
+
+# ===== Docker 自身 =====
+Dockerfile
+docker-compose.yml
+
+# ===== 前端 / 其他语言（如存在） =====
+node_modules/
+dist/
+build/
+
+# ===== 临时文件 =====
+tmp/
+temp/
